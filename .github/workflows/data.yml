@@ -1,7 +1,6 @@
 name: data
 
-# Author guide, section 9, "A data update": make the feed, validate it, commit it to the
-# boardwalk-data branch, then send the nudge. This fixture runs by hand only.
+# Generate and validate the feed before publishing it and notifying Boardwalk.
 on:
   workflow_dispatch:
 
@@ -15,7 +14,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -31,10 +30,10 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Make the feed
-        run: node scripts/make-feed.mjs "$RUNNER_TEMP/feed/data/electricity-price.json"
+        run: node scripts/make-feed.mjs "$RUNNER_TEMP/boardwalk-feed.json"
 
       - name: Validate the feed
-        run: node scripts/validate-feed.mjs "$RUNNER_TEMP/feed/data/electricity-price.json"
+        run: node scripts/validate-feed.mjs "$RUNNER_TEMP/boardwalk-feed.json"
 
       - name: Commit the feed to boardwalk-data
         id: commit
@@ -45,15 +44,15 @@ jobs:
           if git ls-remote --exit-code --heads origin boardwalk-data >/dev/null; then
             git fetch --depth 1 origin boardwalk-data
             git worktree add "$RUNNER_TEMP/data" FETCH_HEAD
-            git -C "$RUNNER_TEMP/data" switch -c boardwalk-data
           else
             git worktree add --detach "$RUNNER_TEMP/data"
             git -C "$RUNNER_TEMP/data" switch --orphan boardwalk-data
           fi
-          mkdir -p "$RUNNER_TEMP/data/data"
-          cp "$RUNNER_TEMP/feed/data/electricity-price.json" "$RUNNER_TEMP/data/data/electricity-price.json"
-          git -C "$RUNNER_TEMP/data" add data/electricity-price.json
-          git -C "$RUNNER_TEMP/data" commit -m "Publish electricity-price feed"
+          FEED_PATH=$(jq -er '.datasets[0].feed' boardwalk-plugin.json)
+          mkdir -p "$(dirname "$RUNNER_TEMP/data/$FEED_PATH")"
+          cp "$RUNNER_TEMP/boardwalk-feed.json" "$RUNNER_TEMP/data/$FEED_PATH"
+          git -C "$RUNNER_TEMP/data" add -- "$FEED_PATH"
+          git -C "$RUNNER_TEMP/data" commit -m "Publish Boardwalk feed"
           git -C "$RUNNER_TEMP/data" push origin HEAD:refs/heads/boardwalk-data
           echo "sha=$(git -C "$RUNNER_TEMP/data" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
@@ -63,14 +62,15 @@ jobs:
         if: vars.NUDGE_URL != ''
         env:
           NUDGE_URL: ${{ vars.NUDGE_URL }}
-          NUDGE_AUDIENCE: ${{ vars.NUDGE_AUDIENCE }}
           FEED_COMMIT: ${{ steps.commit.outputs.sha }}
         run: |
           set -euo pipefail
           TOKEN=$(curl -sS --fail-with-body -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$NUDGE_AUDIENCE" | jq -er .value)
-          CODE=$(curl -sS --retry 3 -o nudge-reply.json -w '%{http_code}' -X POST "$NUDGE_URL" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=boardwalk-plugin-nudge" | jq -er .value)
+          BODY=$(jq -ce --arg commit "$FEED_COMMIT" \
+            '{plugin: .id, dataset: .datasets[0].key, commit: $commit}' boardwalk-plugin.json)
+          CODE=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' -X POST "$NUDGE_URL" \
             -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-            -d "{\"plugin\":\"nj-electricity-test\",\"dataset\":\"electricity-price\",\"commit\":\"$FEED_COMMIT\"}")
-          cat nudge-reply.json
+            -d "$BODY")
+          echo "Boardwalk nudge returned HTTP $CODE"
           test "$CODE" = 202
