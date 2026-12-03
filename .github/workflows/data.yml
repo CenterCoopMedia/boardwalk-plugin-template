@@ -1,0 +1,76 @@
+name: data
+
+# Author guide, section 9, "A data update": make the feed, validate it, commit it to the
+# boardwalk-data branch, then send the nudge. This fixture runs by hand only.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: boardwalk-data
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      - name: Make the feed
+        run: node scripts/make-feed.mjs "$RUNNER_TEMP/feed/data/electricity-price.json"
+
+      - name: Validate the feed
+        run: node scripts/validate-feed.mjs "$RUNNER_TEMP/feed/data/electricity-price.json"
+
+      - name: Commit the feed to boardwalk-data
+        id: commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin boardwalk-data >/dev/null; then
+            git fetch --depth 1 origin boardwalk-data
+            git worktree add "$RUNNER_TEMP/data" FETCH_HEAD
+            git -C "$RUNNER_TEMP/data" switch -c boardwalk-data
+          else
+            git worktree add --detach "$RUNNER_TEMP/data"
+            git -C "$RUNNER_TEMP/data" switch --orphan boardwalk-data
+          fi
+          mkdir -p "$RUNNER_TEMP/data/data"
+          cp "$RUNNER_TEMP/feed/data/electricity-price.json" "$RUNNER_TEMP/data/data/electricity-price.json"
+          git -C "$RUNNER_TEMP/data" add data/electricity-price.json
+          git -C "$RUNNER_TEMP/data" commit -m "Publish electricity-price feed"
+          git -C "$RUNNER_TEMP/data" push origin HEAD:refs/heads/boardwalk-data
+          echo "sha=$(git -C "$RUNNER_TEMP/data" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Runs only when the repository variable NUDGE_URL is set. Without it, Boardwalk's twice-daily
+      # sweep reads the boardwalk-data branch head instead (see README).
+      - name: Send the nudge
+        if: vars.NUDGE_URL != ''
+        env:
+          NUDGE_URL: ${{ vars.NUDGE_URL }}
+          NUDGE_AUDIENCE: ${{ vars.NUDGE_AUDIENCE }}
+          FEED_COMMIT: ${{ steps.commit.outputs.sha }}
+        run: |
+          set -euo pipefail
+          TOKEN=$(curl -sS --fail-with-body -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$NUDGE_AUDIENCE" | jq -er .value)
+          CODE=$(curl -sS --retry 3 -o nudge-reply.json -w '%{http_code}' -X POST "$NUDGE_URL" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            -d "{\"plugin\":\"nj-electricity-test\",\"dataset\":\"electricity-price\",\"commit\":\"$FEED_COMMIT\"}")
+          cat nudge-reply.json
+          test "$CODE" = 202
