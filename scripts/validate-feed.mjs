@@ -26,15 +26,25 @@ export function samplePath(manifest) {
   return `samples/${manifest.datasets[0].key}.json`;
 }
 
+/**
+ * Compiles a dataset schema the way Boardwalk does: local references only, strict JSON Schema
+ * 2020-12 with formats. A nonlocal reference throws an error with code "nonlocal-ref".
+ */
+export function compileDatasetSchema(schema) {
+  if (hasNonlocalRef(schema)) {
+    throw Object.assign(new Error("Use only local schema references beginning with #."), { code: "nonlocal-ref" });
+  }
+  const ajv = new Ajv2020({ strict: true });
+  addFormats(ajv);
+  return ajv.compile(schema);
+}
+
 export function checkFeed(rawFeed, manifest = readStarterManifest()) {
   const [dataset] = manifest.datasets;
   const feed = readPluginFeed(rawFeed, manifest);
-  const schema = JSON.parse(readFileSync(dataset.schema, "utf8"));
-  if (hasNonlocalRef(schema)) throw new Error("Use only local schema references beginning with #.");
-  const ajv = new Ajv2020({ strict: true });
-  addFormats(ajv);
-  const validate = ajv.compile(schema);
-  if (!validate(feed.data)) throw new Error(ajv.errorsText(validate.errors));
+  const validate = compileDatasetSchema(JSON.parse(readFileSync(dataset.schema, "utf8")));
+  // The same text as Ajv's errorsText().
+  if (!validate(feed.data)) throw new Error(validate.errors.map(error => `data${error.instancePath} ${error.message}`).join(", "));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

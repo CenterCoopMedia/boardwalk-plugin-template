@@ -11,9 +11,11 @@ Use this GitHub template to publish one dataset into Boardwalk, the NJ PBS conte
 
 ```sh
 npm ci --ignore-scripts
+npm run check:intake
 npm test
-npm run build:plugin
 ```
+
+`npm test` also checks the manifest rules that this starter uses to publish a feed, such as the `datasets:connect` permission.
 
 ## Publish the first feed
 
@@ -26,8 +28,35 @@ npm run build:plugin
 
 Use `scripts/make-feed.mjs` to automate how you produce future releases. Feed metadata, data rights, holds and schema updates are covered in the [Boardwalk plugin author guide](https://github.com/CenterCoopMedia/njpbs/blob/main/docs/plugins/author-guide.md).
 
+## Check the build before install
+
+`npm run check:intake` runs the checks Boardwalk applies when an admin installs the plugin and when its intake receives a build:
+
+- It reads `boardwalk-plugin.json` from the repository root, then each dataset schema and the icon, the way install does. Install reads each schema up to 512 KiB.
+- It runs `npm run build:plugin` and packs `dist/plugin` as a gzip ustar archive in memory, with the flags of Boardwalk's intake workflow.
+- It checks the archive with Boardwalk's own code: size limits, the manifest, the files the manifest names, the static file rules, each sample feed against its schema, and the icon.
+
+`npm run build:plugin` copies the manifest, `schemas` and `samples`. If you add an icon, copy it into `dist/plugin` at the path the manifest names.
+
+Each problem names the file to fix. The command writes only `dist/plugin` and uses no network after `npm ci --ignore-scripts`. It needs GNU tar and gzip, so run it on Linux or in WSL.
+
+To see what an update adds compared with the active version, pass that version's manifest. Its `id` must match `boardwalk-plugin.json`:
+
+```sh
+npm run check:intake -- path/to/active/boardwalk-plugin.json
+```
+
+Added permissions, datasets, secrets and scripted embeds are listed as needing admin approval. They do not fail the check.
+
+This command covers the local install and intake checks. Boardwalk then builds the commit in its own container, checks the intake token and the repository, compares the build with the install record, and runs the review.
+
 ## Validator updates
 
 `npm run validate:feed` checks the dataset's sample using the Boardwalk manifest and feed validators in `vendor/boardwalk`, then checks the release data against the dataset's JSON Schema. Supply a file path to check another feed.
 
-The weekly **Check plugin** workflow fails if either vendored validator differs from `CenterCoopMedia/njpbs` main. To update it, copy `datasets.ts` and `plugins.ts` from the same upstream revision in `packages/content-core/src`, then run `npm run check:host` and `npm test`.
+The weekly **Check plugin** workflow fails if a vendored Boardwalk file differs from `CenterCoopMedia/njpbs` main. To update them, copy these files from the same upstream revision:
+
+- `packages/content-core/src/datasets.ts`, `plugins.ts` and `plugin-archive.ts` to `vendor/boardwalk/` under the same names
+- `functions/lib/plugin-icon.js` to `vendor/boardwalk/plugin-icon.cjs`
+
+Keep `parse5` and `sharp` at the versions in Boardwalk's `functions/package-lock.json`. Then run `npm run check:host`, `npm test` and `npm run check:intake`.
