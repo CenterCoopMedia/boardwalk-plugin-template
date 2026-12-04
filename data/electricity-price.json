@@ -1,8 +1,8 @@
 {
   "feedVersion": 1,
-  "plugin": "nj-electricity-test",
+  "plugin": "boardwalk-electricity-starter",
   "dataset": "electricity-price",
-  "generatedAt": "2026-12-03T23:44:16Z",
+  "generatedAt": "2026-12-04T00:25:56Z",
   "data": {
     "label": "Average residential electricity price in New Jersey",
     "unit": "cents_kwh",
