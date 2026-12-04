@@ -12,7 +12,10 @@ Use this GitHub template to publish one dataset into Boardwalk, the NJ PBS conte
 ```sh
 npm ci --ignore-scripts
 npm run check:intake
+npm test
 ```
+
+`npm test` also checks the manifest rules that this starter uses to publish a feed, such as the `datasets:connect` permission.
 
 ## Publish the first feed
 
