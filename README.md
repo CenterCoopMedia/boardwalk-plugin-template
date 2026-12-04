@@ -4,7 +4,7 @@ Use this GitHub template to publish one dataset into Boardwalk, the NJ PBS conte
 
 ## Create your plugin
 
-1. Choose **Use this template** and **Create a new repository**. Create a public repository with just the default branch so Boardwalk can read the manifest, schema and feeds from GitHub.
+1. Open the [official Boardwalk repository](https://github.com/CenterCoopMedia/boardwalk-plugin-template) and choose **Use this template**, then **Create a new repository**. Create a public repository with just the default branch so Boardwalk can read the manifest, schema and feeds from GitHub.
 2. In `boardwalk-plugin.json`, give your plugin a unique lowercase `id`, a name, a description and at least one maintainer's GitHub login. Set the dataset key, title, schema path and feed path for your dataset. Keep the `dataset-release` kind and `datasets:connect` permission.
 3. Replace `data` in the sample with your own release, including its source, dates and reuse rights. Save the sample as `samples/<dataset key>.json` and match its `plugin` and `dataset` to the manifest's `id` and dataset key. Update the JSON Schema if your data needs different constraints. `data.yml` reads the plugin ID, dataset key and destination path from the manifest.
 4. Check your changes with Node.js 22.18 or later in the 22.x series, then commit them to the default branch. Boardwalk installs from the full commit SHA on that branch.
@@ -20,7 +20,7 @@ npm run build:plugin
 1. Ask a Boardwalk publisher to create and approve a dataset in **Content library → Datasets**, or identify an existing approved dataset. A draft or review on that dataset holds incoming feeds.
 2. In Boardwalk's **Plugins** library, an admin chooses **Install a plugin**, enters your GitHub `owner/repository` and full commit SHA, and confirms the install. The admin opens the plugin and chooses **Turn on**.
 3. The publisher selects the approved Boardwalk dataset in the plugin's **Data connections** and chooses **Connect**.
-4. In GitHub, add the `NUDGE_URL` repository variable under **Settings → Secrets and variables → Actions → Variables**. Use the `cmsPluginNudge` URL for the Boardwalk environment where you installed the plugin. Ask the Boardwalk admin for that URL. The workflow uses GitHub's short-lived OIDC token, so it needs no shared secret.
+4. In GitHub, add the `NUDGE_URL` repository variable under **Settings → Secrets and variables → Actions → Variables**. Use `https://dev-cms-api.njpbs.org/cmsPluginNudge` for Boardwalk development. Ask the Boardwalk admin for the URL for another environment. GitHub template copies start with their own repository variables. The workflow uses GitHub's short-lived OIDC token, so it needs no shared secret.
 5. In **Actions**, choose **data**, then **Run workflow** on the default branch. The workflow validates the feed, publishes it to `boardwalk-data` and checks for HTTP 202 from the nudge. If you leave `NUDGE_URL` unset, the next Boardwalk sweep checks the published feed at 8 a.m. or 8 p.m. Eastern.
 6. In Boardwalk, choose **Check for updates** and verify the connection shows a waiting feed. Choose **Approve**, then **Approve and publish**. Confirm the **Last published** time and the new approved release in the dataset. Subsequent valid feeds publish automatically while the connection is active and the dataset is ready.
 

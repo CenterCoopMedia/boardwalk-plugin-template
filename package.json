@@ -1,5 +1,5 @@
 {
-  "name": "boardwalk-plugin-test-electricity",
+  "name": "boardwalk-plugin-template",
   "version": "0.1.0",
   "private": true,
   "description": "Starter for a Boardwalk dataset-release plugin.",
