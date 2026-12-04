@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
-  "id": "boardwalk-electricity-starter",
-  "name": "New Jersey electricity",
+  "id": "bwplug-live-dev-20261204",
+  "name": "Boardwalk install check (development)",
   "description": "Residential electricity prices in New Jersey from EIA table 5.6.A.",
   "maintainers": ["jamditis"],
   "version": "0.1.0",
