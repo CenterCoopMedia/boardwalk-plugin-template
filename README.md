@@ -31,8 +31,8 @@ See [GitHub's release instructions](https://docs.github.com/en/repositories/rele
 
 ## Publish the first feed
 
-1. Ask a Boardwalk publisher to create and approve a dataset in **Content library → Datasets**, or identify an existing approved dataset. A draft or review on that dataset holds incoming feeds.
-2. In Boardwalk's **Plugins** library, an admin chooses **Install a plugin**, enters your GitHub `owner/repository` and full commit SHA, and confirms the install. The admin opens the plugin and chooses **Turn on**.
+1. In Boardwalk, open **All content**, then **Datasets**. A publisher can choose an existing approved dataset or create one. For a new dataset, save the draft, select **Request review** and approve its first release. A draft or review on the dataset holds incoming feeds.
+2. In Boardwalk, an admin opens **Plugins** and selects **Install a plugin**. Paste the GitHub release link from the previous section, select **Review install**, then **Install**. The admin opens the plugin and selects **Turn on**.
 3. The publisher selects the approved Boardwalk dataset in the plugin's **Data connections** and chooses **Connect**.
 4. In your GitHub repository, open **Settings**, then **Secrets and variables**, **Actions**, and **Variables**. Select **New repository variable** and name it `NUDGE_URL`. Paste the nudge URL for the Boardwalk environment where staff installed your plugin. Ask the admin for the URL. For Boardwalk development, use `https://dev-cms-api.njpbs.org/cmsPluginNudge`. The starter already sets `boardwalk-plugin-nudge` as the token audience in `.github/workflows/data.yml`. GitHub issues the short-lived token when the workflow runs.
 5. With write access to your repository, open **Actions**, select **data**, then select **Run workflow**. Choose your default branch, usually `main`, and select **Run workflow** again. The workflow validates the feed and creates `boardwalk-data` on the first run. It then tells Boardwalk where to find the feed.
