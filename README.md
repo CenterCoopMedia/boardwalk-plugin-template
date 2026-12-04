@@ -34,9 +34,18 @@ See [GitHub's release instructions](https://docs.github.com/en/repositories/rele
 1. Ask a Boardwalk publisher to create and approve a dataset in **Content library → Datasets**, or identify an existing approved dataset. A draft or review on that dataset holds incoming feeds.
 2. In Boardwalk's **Plugins** library, an admin chooses **Install a plugin**, enters your GitHub `owner/repository` and full commit SHA, and confirms the install. The admin opens the plugin and chooses **Turn on**.
 3. The publisher selects the approved Boardwalk dataset in the plugin's **Data connections** and chooses **Connect**.
-4. In GitHub, add the `NUDGE_URL` repository variable under **Settings → Secrets and variables → Actions → Variables**. Use `https://dev-cms-api.njpbs.org/cmsPluginNudge` for Boardwalk development. Ask the Boardwalk admin for the URL for another environment. GitHub template copies start with their own repository variables. The workflow uses GitHub's short-lived OIDC token, so it needs no shared secret.
-5. In **Actions**, choose **data**, then **Run workflow** on the default branch. The workflow validates the feed, publishes it to `boardwalk-data` and checks for HTTP 202 from the nudge. If you leave `NUDGE_URL` unset, the next Boardwalk sweep checks the published feed at 8 a.m. or 8 p.m. Eastern.
-6. In Boardwalk, choose **Check for updates** and verify the connection shows a waiting feed. Choose **Approve**, then **Approve and publish**. Confirm the **Last published** time and the new approved release in the dataset. Subsequent valid feeds publish automatically while the connection is active and the dataset is ready.
+4. In your GitHub repository, open **Settings**, then **Secrets and variables**, **Actions**, and **Variables**. Select **New repository variable** and name it `NUDGE_URL`. Paste the nudge URL for the Boardwalk environment where staff installed your plugin. Ask the admin for the URL. For Boardwalk development, use `https://dev-cms-api.njpbs.org/cmsPluginNudge`. The starter already sets `boardwalk-plugin-nudge` as the token audience in `.github/workflows/data.yml`. GitHub issues the short-lived token when the workflow runs.
+5. With write access to your repository, open **Actions**, select **data**, then select **Run workflow**. Choose your default branch, usually `main`, and select **Run workflow** again. The workflow validates the feed and creates `boardwalk-data` on the first run. It then tells Boardwalk where to find the feed.
+6. Open the completed GitHub run and confirm that **Send the nudge** accepted the feed notice with HTTP 202. In Boardwalk, open **Plugins**, select your plugin, and find the dataset under **Data connections**. Select **Check for updates** if the waiting feed has yet to appear. Check the dataset title before you select **Approve**, then **Approve and publish**. Confirm **Last published** and the new approved release in the dataset.
+
+### Find a feed that does not appear
+
+- If **Run workflow** is missing, check your GitHub write access, that Actions is enabled and that `.github/workflows/data.yml` is on the default branch.
+- If **Validate the feed** failed, open that step in the GitHub run and fix the file or field it names before you run **data** again.
+- If **Send the nudge** was skipped, set `NUDGE_URL` in your repository and run **data** again. Boardwalk can also check `boardwalk-data` on its next sweep at 8 a.m. or 8 p.m. Eastern.
+- If Boardwalk refused the notice, open **Send the nudge** in the GitHub run and read the reason. Confirm that the plugin is on, the connection points to the intended Boardwalk dataset, and `NUDGE_URL` points to that Boardwalk environment. If Boardwalk accepted the notice and there is still no waiting feed, read the reason on the plugin's **Data connections** card.
+
+See [GitHub's workflow run steps](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) if you need help finding the **Actions** controls.
 
 Use `scripts/make-feed.mjs` to automate how you produce future releases. Feed metadata, data rights, holds and schema updates are covered in the [Boardwalk plugin author guide](https://github.com/CenterCoopMedia/njpbs/blob/main/docs/plugins/author-guide.md).
 
