@@ -69,8 +69,12 @@ jobs:
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=boardwalk-plugin-nudge" | jq -er .value)
           BODY=$(jq -ce --arg commit "$FEED_COMMIT" \
             '{plugin: .id, dataset: .datasets[0].key, commit: $commit}' boardwalk-plugin.json)
-          CODE=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' -X POST "$NUDGE_URL" \
+          REPLY="$RUNNER_TEMP/boardwalk-nudge.json"
+          CODE=$(curl -sS --retry 3 -o "$REPLY" -w '%{http_code}' -X POST "$NUDGE_URL" \
             -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
             -d "$BODY")
           echo "Boardwalk nudge returned HTTP $CODE"
+          if [[ "$CODE" != 202 ]]; then
+            jq -c '{error, reason} | with_entries(select(.value != null))' "$REPLY" || echo "Boardwalk did not return a JSON error."
+          fi
           test "$CODE" = 202
