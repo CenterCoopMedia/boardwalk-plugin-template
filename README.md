@@ -17,6 +17,18 @@ npm test
 
 `npm test` also checks the manifest rules that this starter uses to publish a feed, such as the `datasets:connect` permission.
 
+## Publish your first GitHub release
+
+You need write access to your plugin repository. Merge the plugin files into your default branch and confirm that **Check plugin** passes there before you create the release.
+
+1. Open **Releases** in your repository and select **Draft a new release**. You can also add `/releases/new` to the end of your repository address to open the form.
+2. In **Choose a tag**, enter `v` followed by the version in `boardwalk-plugin.json`. For example, use `v0.1.0` for the starter's `0.1.0`. Select **Create new tag**. The tag marks the exact copy of the plugin you are releasing.
+3. In **Target**, choose your default branch, usually `main`. That branch holds the plugin files and the workflow that sends feeds. The `boardwalk-data` branch holds feed files.
+4. Enter a release title, such as `New Jersey electricity 0.1.0`, and a short description of what the plugin supplies. Leave **This is a pre-release** clear for the first version you want staff to use.
+5. Select **Publish release**. Open the published release and share its address with your Boardwalk admin. It looks like `https://github.com/your-newsroom/electricity-plugin/releases/tag/v0.1.0`. Ask the admin to review that release when they install the plugin.
+
+See [GitHub's release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository#creating-a-release) for the form and access requirements.
+
 ## Publish the first feed
 
 1. Ask a Boardwalk publisher to create and approve a dataset in **Content library → Datasets**, or identify an existing approved dataset. A draft or review on that dataset holds incoming feeds.
