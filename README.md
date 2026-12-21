@@ -15,7 +15,7 @@ npm run check:intake
 npm test
 ```
 
-`npm run check:intake` needs Linux or WSL. If you cannot run these commands on your computer, push your changes to the default branch or open a pull request. The **Check plugin** workflow runs the same checks on GitHub. Open **Actions**, then **Check plugin**, to see the result.
+`npm run check:intake` needs Linux or WSL. If you cannot run these commands on your computer, push your changes to a new branch and open a pull request. The **Check plugin** workflow then runs the same checks on GitHub. Open **Actions**, then **Check plugin**, to see the result.
 
 `npm test` also checks the manifest rules that this starter uses to publish a feed, such as the `datasets:connect` permission.
 
@@ -39,7 +39,7 @@ See [GitHub's release instructions](https://docs.github.com/en/repositories/rele
 4. In your GitHub repository, open **Settings**, then **Secrets and variables**, **Actions**, and **Variables**. Select **New repository variable** and name it `NUDGE_URL`. Paste the nudge URL for the Boardwalk environment where staff installed your plugin. Use `https://cms-api.njpbs.org/cmsPluginNudge` for production Boardwalk or `https://dev-cms-api.njpbs.org/cmsPluginNudge` for development. If you do not know which one staff used, ask the admin. The starter already sets `boardwalk-plugin-nudge` as the token audience in `.github/workflows/data.yml`. GitHub issues the short-lived token when the workflow runs.
 5. With write access to your repository, open **Actions**, select **data**, then select **Run workflow**. Choose your default branch, usually `main`, and select **Run workflow** again. The workflow validates the feed and creates `boardwalk-data` on the first run. It then tells Boardwalk where to find the feed.
 6. Open the completed GitHub run and confirm that **Send the nudge** accepted the feed notice with HTTP 202. In Boardwalk, open **Plugins**, select your plugin, and find the dataset under **Data connections**. If the waiting feed has yet to appear, select **Check for updates**, under **Software**. The page does not refresh by itself. Check the dataset title before you select **Approve**, then **Approve and publish**. Confirm **Last published** and the new approved release in the dataset.
-7. To show the data to readers, select **Place on a page** on the dataset's card under **Data connections**. Choose a page and add the figure there.
+7. To show the data to readers, select **Place on a page** on the dataset's card under **Data connections**. Choose a page, then use **Add** and **Data figure** in its editor. Save and publish the page.
 
 ### Find a feed that does not appear
 
