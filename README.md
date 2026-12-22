@@ -15,6 +15,8 @@ npm run check:intake
 npm test
 ```
 
+`npm run check:intake` needs Linux or WSL. If you cannot run these commands on your computer, push your changes to a new branch and open a pull request. The **Check plugin** workflow then runs the same checks on GitHub. Open **Actions**, then **Check plugin**, to see the result.
+
 `npm test` also checks the manifest rules that this starter uses to publish a feed, such as the `datasets:connect` permission.
 
 ## Publish your first GitHub release
@@ -24,7 +26,7 @@ You need write access to your plugin repository. Merge the plugin files into you
 1. Open **Releases** in your repository and select **Draft a new release**. You can also add `/releases/new` to the end of your repository address to open the form.
 2. In **Choose a tag**, enter `v` followed by the version in `boardwalk-plugin.json`. For example, use `v0.1.0` for the starter's `0.1.0`. Select **Create new tag**. The tag marks the exact copy of the plugin you are releasing.
 3. In **Target**, choose your default branch, usually `main`. That branch holds the plugin files and the workflow that sends feeds. The `boardwalk-data` branch holds feed files.
-4. Enter a release title, such as `New Jersey electricity 0.1.0`, and a short description of what the plugin supplies. Leave **This is a pre-release** clear for the first version you want staff to use.
+4. Enter a release title, such as `New Jersey electricity 0.1.0`, and a short description of what the plugin supplies. Add a line that says who wrote the code, such as `Code written by: Claude`, `Code written by: OpenAI` or `Code written by: a person`. The admin selects this answer when they install the plugin. Leave **This is a pre-release** clear for the first version you want staff to use.
 5. Select **Publish release**. Open the published release and share its address with your Boardwalk admin. It looks like `https://github.com/your-newsroom/electricity-plugin/releases/tag/v0.1.0`. Ask the admin to review that release when they install the plugin.
 
 See [GitHub's release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository#creating-a-release) for the form and access requirements.
@@ -32,11 +34,12 @@ See [GitHub's release instructions](https://docs.github.com/en/repositories/rele
 ## Publish the first feed
 
 1. In Boardwalk, open **All content**, then **Datasets**. A publisher can choose an existing approved dataset or create one. For a new dataset, save the draft, select **Request review** and approve its first release. A draft or review on the dataset holds incoming feeds.
-2. In Boardwalk, an admin opens **Plugins** and selects **Install a plugin**. Paste the GitHub release link from the previous section, select **Review install**, then **Install**. The admin opens the plugin and selects **Turn on**.
+2. In Boardwalk, an admin opens **Plugins** and selects **Install a plugin**. Paste the GitHub release link from the previous section, and select **Review install**. In **Who wrote its code**, select the answer from the release notes, then select **Install**. The admin opens the plugin and selects **Turn on**.
 3. The publisher selects the approved Boardwalk dataset in the plugin's **Data connections** and chooses **Connect**.
-4. In your GitHub repository, open **Settings**, then **Secrets and variables**, **Actions**, and **Variables**. Select **New repository variable** and name it `NUDGE_URL`. Paste the nudge URL for the Boardwalk environment where staff installed your plugin. Ask the admin for the URL. For Boardwalk development, use `https://dev-cms-api.njpbs.org/cmsPluginNudge`. The starter already sets `boardwalk-plugin-nudge` as the token audience in `.github/workflows/data.yml`. GitHub issues the short-lived token when the workflow runs.
+4. In your GitHub repository, open **Settings**, then **Secrets and variables**, **Actions**, and **Variables**. Select **New repository variable** and name it `NUDGE_URL`. Paste the nudge URL for the Boardwalk environment where staff installed your plugin. Use `https://cms-api.njpbs.org/cmsPluginNudge` for production Boardwalk or `https://dev-cms-api.njpbs.org/cmsPluginNudge` for development. If you do not know which one staff used, ask the admin. The starter already sets `boardwalk-plugin-nudge` as the token audience in `.github/workflows/data.yml`. GitHub issues the short-lived token when the workflow runs.
 5. With write access to your repository, open **Actions**, select **data**, then select **Run workflow**. Choose your default branch, usually `main`, and select **Run workflow** again. The workflow validates the feed and creates `boardwalk-data` on the first run. It then tells Boardwalk where to find the feed.
-6. Open the completed GitHub run and confirm that **Send the nudge** accepted the feed notice with HTTP 202. In Boardwalk, open **Plugins**, select your plugin, and find the dataset under **Data connections**. Select **Check for updates** if the waiting feed has yet to appear. Check the dataset title before you select **Approve**, then **Approve and publish**. Confirm **Last published** and the new approved release in the dataset.
+6. Open the completed GitHub run and confirm that **Send the nudge** accepted the feed notice with HTTP 202. In Boardwalk, open **Plugins**, select your plugin, and find the dataset under **Data connections**. If the waiting feed has yet to appear, select **Check for updates**, under **Software**. The page does not refresh by itself. Check the dataset title before you select **Approve**, then **Approve and publish**. Confirm **Last published** and the new approved release in the dataset.
+7. To show the data to readers, select **Place on a page** on the dataset's card under **Data connections**. Choose a page, then use **Add** and **Data figure** in its editor. Save and publish the page.
 
 ### Find a feed that does not appear
 
@@ -48,6 +51,18 @@ See [GitHub's release instructions](https://docs.github.com/en/repositories/rele
 See [GitHub's workflow run steps](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) if you need help finding the **Actions** controls.
 
 Use `scripts/make-feed.mjs` to automate how you produce future releases. Feed metadata, data rights, holds and schema updates are covered in the [Boardwalk plugin author guide](https://github.com/CenterCoopMedia/njpbs/blob/main/docs/plugins/author-guide.md).
+
+## Publish a second version
+
+Your first release installs without a build. For each later release, Boardwalk builds the plugin from your source and reviews the code before staff can use it. A new feed does not need a new version: run **data** again.
+
+1. Change the plugin files and raise `version` in `boardwalk-plugin.json`, for example from `0.1.0` to `0.1.1`. Add your commits after the installed release's commit. Do not rewrite the branch history, because Boardwalk accepts only a release that includes the installed one.
+2. Merge the change into your default branch and confirm that **Check plugin** passes there.
+3. Publish a GitHub release with the matching tag, such as `v0.1.1`. Follow the same steps as for the first release, and say who wrote the code.
+4. In Boardwalk, an admin opens the plugin and selects **Check for updates**, then **Review update**. If the new release does not appear, wait a minute and check again.
+5. The admin selects **Start trusted build**, then **Check build status** to follow the build. If the button is not available, ask the NJ PBS release owner to set up trusted builds.
+6. After the build passes, the code review starts by itself. When it passes, Boardwalk activates the new version if the plugin is on and the version asks for no added access. Otherwise the admin opens **Review update** and confirms the update.
+7. Confirm the new version number and **Up to date** under **Software**.
 
 ## Check the build before install
 
