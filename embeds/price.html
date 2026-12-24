@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Electricity price in New Jersey and the United States</title>
+<link rel="stylesheet" href="price.css">
+<main style="--nj: {{electricity-price:value}}; --before: {{electricity-price:points.0.value}}; --us: {{electricity-price:comparators.0.value}}">
+  <h1>Cents per kilowatt-hour, homes</h1>
+  <dl>
+    <div class="nj">
+      <dt>{{electricity-price:geography.label}}, {{electricity-price:period.label}}</dt>
+      <dd>{{electricity-price:value}}</dd>
+    </div>
+    <div class="before">
+      <dt>{{electricity-price:geography.label}}, one year earlier</dt>
+      <dd>{{electricity-price:points.0.value}}</dd>
+    </div>
+    <div class="us">
+      <dt>{{electricity-price:comparators.0.label}}</dt>
+      <dd>{{electricity-price:comparators.0.value}}</dd>
+    </div>
+  </dl>
+  <p>{{electricity-price:reuse.note}}. Approved {{electricity-price:$approvedOn}}.</p>
+</main>
+</html>
