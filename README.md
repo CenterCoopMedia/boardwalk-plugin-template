@@ -24,10 +24,10 @@ npm test
 You need write access to your plugin repository. Merge the plugin files into your default branch and confirm that **Check plugin** passes there before you create the release.
 
 1. Open **Releases** in your repository and select **Draft a new release**. You can also add `/releases/new` to the end of your repository address to open the form.
-2. In **Choose a tag**, enter `v` followed by the version in `boardwalk-plugin.json`. For example, use `v0.1.0` for the starter's `0.1.0`. Select **Create new tag**. The tag marks the exact copy of the plugin you are releasing.
+2. In **Choose a tag**, enter `v` followed by the version in `boardwalk-plugin.json`. For example, use `v0.2.0` for the starter's `0.2.0`. Select **Create new tag**. The tag marks the exact copy of the plugin you are releasing.
 3. In **Target**, choose your default branch, usually `main`. That branch holds the plugin files and the workflow that sends feeds. The `boardwalk-data` branch holds feed files.
-4. Enter a release title, such as `New Jersey electricity 0.1.0`, and a short description of what the plugin supplies. Add a line that says who wrote the code, such as `Code written by: Claude`, `Code written by: OpenAI` or `Code written by: a person`. The admin selects this answer when they install the plugin. Leave **This is a pre-release** clear for the first version you want staff to use.
-5. Select **Publish release**. Open the published release and share its address with your Boardwalk admin. It looks like `https://github.com/your-newsroom/electricity-plugin/releases/tag/v0.1.0`. Ask the admin to review that release when they install the plugin.
+4. Enter a release title, such as `New Jersey electricity 0.2.0`, and a short description of what the plugin supplies. Add a line that says who wrote the code, such as `Code written by: Claude`, `Code written by: OpenAI` or `Code written by: a person`. The admin selects this answer when they install the plugin. Leave **This is a pre-release** clear for the first version you want staff to use.
+5. Select **Publish release**. Open the published release and share its address with your Boardwalk admin. It looks like `https://github.com/your-newsroom/electricity-plugin/releases/tag/v0.2.0`. Ask the admin to review that release when they install the plugin.
 
 See [GitHub's release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository#creating-a-release) for the form and access requirements.
 
@@ -56,9 +56,9 @@ Use `scripts/make-feed.mjs` to automate how you produce future releases. Feed me
 
 Your first release installs without a build. For each later release, Boardwalk builds the plugin from your source and reviews the code before staff can use it. A new feed does not need a new version: run **data** again.
 
-1. Change the plugin files and raise `version` in `boardwalk-plugin.json`, for example from `0.1.0` to `0.1.1`. Add your commits after the installed release's commit. Do not rewrite the branch history, because Boardwalk accepts only a release that includes the installed one.
+1. Change the plugin files and raise `version` in `boardwalk-plugin.json`, for example from `0.2.0` to `0.2.1`. Add your commits after the installed release's commit. Do not rewrite the branch history, because Boardwalk accepts only a release that includes the installed one.
 2. Merge the change into your default branch and confirm that **Check plugin** passes there.
-3. Publish a GitHub release with the matching tag, such as `v0.1.1`. Follow the same steps as for the first release, and say who wrote the code.
+3. Publish a GitHub release with the matching tag, such as `v0.2.1`. Follow the same steps as for the first release, and say who wrote the code.
 4. In Boardwalk, an admin opens the plugin and selects **Check for updates**, then **Review update**. If the new release does not appear, wait a minute and check again.
 5. The admin selects **Start trusted build**, then **Check build status** to follow the build. If the button is not available, ask the NJ PBS release owner to set up trusted builds.
 6. After the build passes, the code review starts by itself. When it passes, Boardwalk activates the new version if the plugin is on and the version asks for no added access. Otherwise the admin opens **Review update** and confirms the update.
@@ -72,7 +72,7 @@ Your first release installs without a build. For each later release, Boardwalk b
 - It runs `npm run build:plugin` and packs `dist/plugin` as a gzip ustar archive in memory, with the flags of Boardwalk's intake workflow.
 - It checks the archive with Boardwalk's own code: size limits, the manifest, the files the manifest names, the static file rules, each sample feed against its schema, and the icon.
 
-`npm run build:plugin` copies the manifest, `schemas` and `samples`. If you add an icon, copy it into `dist/plugin` at the path the manifest names.
+`npm run build:plugin` copies the manifest, `schemas`, `samples` and `embeds`. If you add an icon, copy it into `dist/plugin` at the path the manifest names.
 
 Each problem names the file to fix. The command writes only `dist/plugin` and uses no network after `npm ci --ignore-scripts`. It needs GNU tar and gzip, so run it on Linux or in WSL.
 
@@ -85,6 +85,17 @@ npm run check:intake -- path/to/active/boardwalk-plugin.json
 Added permissions, datasets, secrets and scripted embeds are listed as needing admin approval. They do not fail the check.
 
 This command covers the local install and intake checks. Boardwalk then builds the commit in its own container, checks the intake token and the repository, compares the build with the install record, and runs the review.
+
+## Change or remove the chart
+
+`embeds/price.html` is a chart that staff can place on a page. It has no script. Boardwalk puts the approved values in place of the `{{...}}` tokens, and `price.css` draws the bars from them.
+
+- Use only fields that every release has. This chart needs the first data point and the first comparison. If one is missing, readers see Boardwalk's own chart.
+- Staff place it in a box 416 pixels high on a phone and 352 on a computer, unless they choose another size. Make the page fit about 358 pixels of width without scrolling.
+- Boardwalk shows the chart only from a version that it built and reviewed, so it can first go on a page after your second release.
+- To publish data without a chart, set `"embeds": []` and remove the `embeds` permission in the manifest. Then delete the `embeds` folder and the line in `scripts/build-plugin.mjs` that copies it.
+
+The rules are in section 8 of the [Boardwalk plugin author guide](https://github.com/CenterCoopMedia/njpbs/blob/main/docs/plugins/author-guide.md).
 
 ## Validator updates
 
