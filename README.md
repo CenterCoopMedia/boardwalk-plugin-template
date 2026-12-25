@@ -7,7 +7,8 @@ Use this GitHub template to publish one dataset into Boardwalk, the NJ PBS conte
 1. Open the [official Boardwalk repository](https://github.com/CenterCoopMedia/boardwalk-plugin-template) and choose **Use this template**, then **Create a new repository**. Create a public repository with just the default branch so Boardwalk can read the manifest, schema and feeds from GitHub.
 2. In `boardwalk-plugin.json`, give your plugin a unique lowercase `id`, a name, a description and at least one maintainer's GitHub login. Set the dataset key, title, schema path and feed path for your dataset. Keep the `dataset-release` kind and `datasets:connect` permission.
 3. Replace `data` in the sample with your own release, including its source, dates and reuse rights. Save the sample as `samples/<dataset key>.json` and match its `plugin` and `dataset` to the manifest's `id` and dataset key. Update the JSON Schema if your data needs different constraints. `data.yml` reads the plugin ID, dataset key and destination path from the manifest.
-4. Check your changes with Node.js 22.18 or later in the 22.x series, then commit them to the default branch. Boardwalk installs from the full commit SHA on that branch.
+4. Change the sample chart for your dataset, or remove it. It names the starter's dataset key, so the checks fail when your key is different. See [Change or remove the chart](#change-or-remove-the-chart).
+5. Check your changes with Node.js 22.18 or later in the 22.x series, then commit them to the default branch. Boardwalk installs from the full commit SHA on that branch.
 
 ```sh
 npm ci --ignore-scripts
@@ -90,6 +91,9 @@ This command covers the local install and intake checks. Boardwalk then builds t
 
 `embeds/price.html` is a chart that staff can place on a page. It has no script. Boardwalk puts the approved values in place of the `{{...}}` tokens, and `price.css` draws the bars from them.
 
+- In the manifest, change `embeds[0].title`. Staff see it when they choose a chart.
+- Put your dataset key in `embeds[0].datasets` in the manifest and in each token, in place of `electricity-price`.
+- Change the text that does not come from a token: the page `<title>`, the heading with the unit, and "one year earlier". The checks cannot tell whether this text fits your data.
 - Use only fields that every release has. This chart needs the first data point and the first comparison. If one is missing, readers see Boardwalk's own chart.
 - Staff place it in a box 416 pixels high on a phone and 352 on a computer, unless they choose another size. Make the page fit about 358 pixels of width without scrolling.
 - Boardwalk shows the chart only from a version that it built and reviewed, so it can first go on a page after your second release.
